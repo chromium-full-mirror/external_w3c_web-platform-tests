@@ -88,7 +88,7 @@ promise_test(async () => {
 <script>
 // Removing an ancestor of a nested select leaves it as the only ancestor select
 // of its selectedcontent element, which is then no longer disabled.
-test(() => {
+promise_test(async () => {
   const outer = document.getElementById('outer2');
   const wrapper = document.createElement('div');
   const innerSelect = document.createElement('select');
@@ -107,8 +107,11 @@ test(() => {
 
   wrapper.remove();
   innerSelect.value = 'one';
+  assert_equals(innerSelectedcontent.innerHTML, '',
+    'The options are cloned in a microtask.');
 
-  assert_equals(innerSelectedcontent.innerHTML, 'one',
+  await Promise.resolve();
+  assert_equals(innerSelectedcontent.querySelector(':scope > option:checked')?.innerHTML, 'one',
     'The selectedcontent should be updated once removing an ancestor enables it.');
 }, 'Removing an ancestor of a nested select enables its selectedcontent element.');
 </script>

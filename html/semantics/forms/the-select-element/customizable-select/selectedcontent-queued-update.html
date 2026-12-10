@@ -133,15 +133,15 @@ promise_test(async t => {
   const takeRecords = observeRecords(t, selectedcontent);
 
   select.options[0].remove();
-  assert_equals(checkedClone(selectedcontent).innerHTML, 'one',
-    'Removing the selected option should not update selectedcontent synchronously.');
+  assert_equals(checkedClone(selectedcontent).innerHTML, 'two',
+    'Removing the selected option should update the selectedness of the clones synchronously.');
 
   select.append(new Option('three'));
 
   assert_equals(select.value, 'two',
     'Removing the selected option should select the next one.');
-  assert_equals(checkedClone(selectedcontent).innerHTML, 'one',
-    'Inserting an option should not update selectedcontent synchronously.');
+  assert_equals(selectedcontent.children.length, 2,
+    'Removing and inserting an option should not replace the clones synchronously.');
   await new Promise(queueMicrotask);
 
   assert_equals(selectedcontent.innerHTML, '<option>two</option><option>three</option>',
@@ -186,8 +186,10 @@ promise_test(async t => {
     'The inserted script should have removed an option.');
   assert_equals(select.value, 'two',
     'Removing the selected option should select the next one.');
-  assert_equals(checkedClone(selectedcontent).innerHTML, 'one',
-    'selectedcontent should not be updated synchronously.');
+  assert_equals(checkedClone(selectedcontent).innerHTML, 'two',
+    'The selectedness of the clones should be updated synchronously.');
+  assert_equals(selectedcontent.children.length, 2,
+    'The clones should not be replaced synchronously.');
   await new Promise(queueMicrotask);
 
   assert_equals(selectedcontent.innerHTML, '<option>two</option><option>three</option>',
@@ -250,8 +252,8 @@ promise_test(async t => {
 
   selectB.querySelector('button').moveBefore(selectedcontent, null);
   selectB.options[1].selected = true;
-  assert_equals(checkedClone(selectedcontent).innerHTML, 'one',
-    'Setting selected should not replace the cloned options of the moved selectedcontent.');
+  assert_equals(checkedClone(selectedcontent), null,
+    'The cloned options of the previous select are not options of the new one, so none is selected.');
   await new Promise(queueMicrotask);
 
   assert_equals(selectedcontent.innerHTML, '<option>two</option><option id="option6c">three</option>',
