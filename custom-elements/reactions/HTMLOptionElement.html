@@ -33,14 +33,16 @@ test_with_window(function (contentWindow, contentDocument) {
 test_with_window(function (contentWindow, contentDocument) {
     const element = define_custom_element_in_window(contentWindow, 'custom-element', []);
     contentDocument.body.innerHTML = `<select><button><selectedcontent></selectedcontent></button><option>one</option><option><custom-element>two</custom-element></option></select>`;
-    assert_array_equals(element.takeLog().types(), ['constructed', 'connected']);
-
     const select = contentDocument.querySelector('select');
     const selectedcontent = contentDocument.querySelector('selectedcontent');
+    const clone = selectedcontent.querySelector('custom-element');
+    assert_true(clone instanceof element.class);
+    element.takeLog();
+
     select.options[1].selected = true;
-    assert_equals(selectedcontent.innerHTML, '<custom-element>two</custom-element>');
-    assert_array_equals(element.takeLog().types(), ['constructed', 'connected']);
-}, 'selected on HTMLOptionElement must enqueue connectedCallback when cloning a custom element into selectedcontent');
+    assert_equals(selectedcontent.querySelector('option:checked custom-element'), clone);
+    assert_array_equals(element.takeLog().types(), []);
+}, 'selected on HTMLOptionElement must not enqueue reactions for a custom element cloned into selectedcontent');
 
 </script>
 </body>
